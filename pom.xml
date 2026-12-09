@@ -93,6 +93,17 @@
             <artifactId>langchain4j-open-ai-spring-boot-starter</artifactId>
             <version>1.1.0-beta7</version>
         </dependency>
+        <!--
+            langchain4j 的 RestClient 传输层会用 Spring Boot 的自动探测来挑 ClientHttpRequestFactory，
+            而 Selenium 传递进来的 httpclient5 会被优先选中；实测该客户端请求 api.deepseek.com 只返回
+            HTTP 200 + 一个字节 "{"（随后 JsonEOFException）。这里显式引入 JDK HttpClient 实现，
+            并在 HttpTransportConfig 里把它注册成唯一的 HttpClientBuilder，绕开自动探测。
+        -->
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-http-client-jdk</artifactId>
+            <version>1.1.0</version>
+        </dependency>
         <!-- LangChain4j Reactor(实现SSE流式输出) -->
         <dependency>
             <groupId>dev.langchain4j</groupId>

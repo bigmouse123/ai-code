@@ -1,10 +1,12 @@
 package com.jiankun.aicode.config;
 
+import dev.langchain4j.http.client.HttpClientBuilder;
 import dev.langchain4j.model.chat.StreamingChatModel;
 import dev.langchain4j.model.openai.OpenAiChatRequestParameters;
 import dev.langchain4j.model.openai.OpenAiStreamingChatModel;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -42,14 +44,17 @@ public class ReasoningStreamingChatModelConfig {
     private String reasoningEffort = "high";
 
     @Bean
-    public StreamingChatModel reasoningStreamingChatModel() {
+    public StreamingChatModel reasoningStreamingChatModel(
+            @Qualifier("openAiStreamingChatModelHttpClientBuilder") HttpClientBuilder httpClientBuilder) {
         OpenAiStreamingChatModel.OpenAiStreamingChatModelBuilder builder = OpenAiStreamingChatModel.builder()
                 .apiKey(apiKey)
                 .baseUrl(baseUrl)
                 .modelName(DEEPSEEK_V4_FLASH_MODEL)
                 .maxTokens(maxTokens)
                 .logRequests(logRequests)
-                .logResponses(logResponses);
+                .logResponses(logResponses)
+                // 显式指定传输层，避免走 Spring Boot 自动探测选中 Apache HttpClient 5
+                .httpClientBuilder(httpClientBuilder);
 
         // DeepSeek V4 switches thinking mode via extra_body.thinking.type.
         // If current LangChain4j cannot pass custom parameters, fallback to compat model names.
